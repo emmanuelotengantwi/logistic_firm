@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login | NAKS LOGISTICS</title>
+  <title>Login | Amooksco Logistic</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
@@ -72,7 +72,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
       <p class="helper">No account yet? <a href="/logistic_firm/signup.php">Create one</a>.</p>
       <p class="helper"><a href="/logistic_firm/index.php">Back to website</a></p>
-      <p class="helper">Admin login: <strong>admin@NAKS.com</strong> / <strong>Admin@123</strong></p>
     </section>
   </main>
 </body>

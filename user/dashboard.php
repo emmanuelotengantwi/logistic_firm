@@ -17,20 +17,59 @@ $shipments = $recentStmt->fetchAll();
 render_user_portal_start($user, 'dashboard', 'My Dashboard');
 ?>
 <div class="welcome-box">
-  <h2>Hi <?= esc($user['full_name']) ?>, your shipping marks are <?= esc((string) $user['air_mark']) ?> (Air) and <?= esc((string) $user['sea_mark']) ?> (Sea)</h2>
+  <div class="welcome-banner">
+    <div>
+      <p class="welcome-hello">Hi <?= esc($user['full_name']) ?>,</p>
+      <h2>Your shipping marks are ready</h2>
+      <p class="welcome-sub">Share your mark with your supplier so every carton is matched to your account.</p>
+    </div>
+    <div class="welcome-mark">
+      <span>Air mark</span>
+      <strong><?= esc((string) $user['air_mark']) ?></strong>
+      <button class="btn btn-xs" type="button" data-copy-text="<?= esc((string) $user['air_mark']) ?>">Copy</button>
+    </div>
+  </div>
+
+  <div class="mark-row">
+    <div class="mark-pill">
+      <span>Air mark</span>
+      <strong><?= esc((string) $user['air_mark']) ?></strong>
+      <button class="btn btn-xs" type="button" data-copy-text="<?= esc((string) $user['air_mark']) ?>">Copy</button>
+    </div>
+    <div class="mark-pill">
+      <span>Sea mark</span>
+      <strong><?= esc((string) $user['sea_mark']) ?></strong>
+      <button class="btn btn-xs" type="button" data-copy-text="<?= esc((string) $user['sea_mark']) ?>">Copy</button>
+    </div>
+  </div>
 </div>
 
 <div class="stat-grid">
   <article class="stat-card light">
-    <h2>Total Shipments</h2>
+    <div class="stat-card-top">
+      <h2>Total Shipments</h2>
+      <div class="stat-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16v-8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.6L12 12.4l8.7-4.8"/><path d="M12 22V12.4"/></svg>
+      </div>
+    </div>
     <p><?= (int) $counts['total'] ?></p>
   </article>
   <article class="stat-card amber">
-    <h2>Goods in Transit</h2>
+    <div class="stat-card-top">
+      <h2>Goods in Transit</h2>
+      <div class="stat-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3h13v13H3z"/><path d="M16 8h4l1 2v6h-5z"/><circle cx="7.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+    </div>
     <p><?= (int) $counts['in_transit'] ?></p>
   </article>
   <article class="stat-card navy">
-    <h2>Completed Shipments</h2>
+    <div class="stat-card-top">
+      <h2>Completed Shipments</h2>
+      <div class="stat-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16v-8l-9-5-9 5v8l9 5 9-5z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+    </div>
     <p><?= (int) $counts['completed'] ?></p>
   </article>
 </div>
@@ -39,7 +78,10 @@ render_user_portal_start($user, 'dashboard', 'My Dashboard');
   <div class="table-head">
     <div class="table-head-row">
       <h2>Recent Shipment</h2>
-      <button type="button" class="btn no-print" onclick="printRecentShipment()">Print Recent Shipment</button>
+      <div class="table-actions">
+        <a class="btn btn-xs" href="/logistic_firm/user/shipments.php">View All</a>
+        <button type="button" class="btn no-print" onclick="printRecentShipment()">Print Recent Shipment</button>
+      </div>
     </div>
   </div>
   <div class="table-wrap">
@@ -48,35 +90,35 @@ render_user_portal_start($user, 'dashboard', 'My Dashboard');
         <tr>
           <th>#</th>
           <th>Item</th>
+          <th>Picture</th>
           <th>Tracking #</th>
-          <th>Mode</th>
           <th>CTN</th>
           <th>CBM</th>
           <th>Weight (KG)</th>
           <th>Receive Date</th>
-          <th>ETA</th>
           <th>Status</th>
-          <th>Fee</th>
           <th>Action</th>
         </tr>
       </thead>
       <tbody>
         <?php if (!$shipments): ?>
-          <tr><td colspan="12">No shipments yet.</td></tr>
+          <tr><td colspan="10">No shipments yet.</td></tr>
         <?php else: ?>
           <?php foreach ($shipments as $index => $shipment): ?>
             <tr>
               <td><?= $index + 1 ?></td>
               <td><?= esc($shipment['item_name']) ?></td>
+              <td>
+                <span class="thumb" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16v-8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.6L12 12.4l8.7-4.8"/><path d="M12 22V12.4"/></svg>
+                </span>
+              </td>
               <td><?= esc($shipment['tracking_code']) ?></td>
-              <td><?= esc(strtoupper($shipment['shipping_mode'])) ?></td>
               <td><?= (int) $shipment['ctn'] ?></td>
               <td><?= number_format((float) $shipment['cbm'], 4) ?></td>
               <td><?= number_format((float) $shipment['weight_kg'], 2) ?></td>
               <td><?= esc(substr((string) $shipment['receive_date'], 0, 10)) ?></td>
-              <td><?= esc((string) ($shipment['eta_date'] ?: '-')) ?></td>
               <td><span class="status <?= esc((string) $shipment['status']) ?>"><?= esc(str_replace('_', ' ', (string) $shipment['status'])) ?></span></td>
-              <td>$<?= number_format((float) $shipment['shipping_fee'], 2) ?></td>
               <td>
                 <button
                   type="button"
@@ -126,7 +168,7 @@ function printRecentShipment() {
         </style>
       </head>
       <body>
-        <h1>NAKS LOGISTICS - Recent Shipment</h1>
+        <h1>Amooksco Logistic - Recent Shipment</h1>
         <p>Printed: ${now}</p>
         ${table.outerHTML}
       </body>
@@ -156,7 +198,7 @@ function printReceipt(button) {
         </style>
       </head>
       <body>
-        <h1>NAKS LOGISTICS - Shipment Receipt</h1>
+        <h1>Amooksco Logistic - Shipment Receipt</h1>
         <p>Printed: ${now}</p>
         <table>
           <tr><th>Item</th><td>${d.item}</td></tr>
@@ -179,4 +221,3 @@ function printReceipt(button) {
 }
 </script>
 <?php render_user_portal_end(); ?>
-

@@ -101,7 +101,11 @@ $pdo->exec('CREATE INDEX IF NOT EXISTS idx_complaints_user_id ON complaints(user
 $pdo->exec('CREATE INDEX IF NOT EXISTS idx_pickups_user_id ON pickups(user_id)');
 $pdo->exec('CREATE INDEX IF NOT EXISTS idx_topups_user_id ON wallet_topups(user_id)');
 
-$adminEmail = 'admin@NAKS.com';
+// Migrate old admin email if it still exists
+$pdo->prepare('UPDATE users SET email = ? WHERE email = ? AND role = "admin"')
+    ->execute(['admin@amooksco.com', 'admin@NAKS.com']);
+
+$adminEmail = 'admin@amooksco.com';
 $adminExistsStmt = $pdo->prepare('SELECT id FROM users WHERE email = ? LIMIT 1');
 $adminExistsStmt->execute([$adminEmail]);
 

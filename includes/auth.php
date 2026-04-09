@@ -105,7 +105,7 @@ function user_dashboard_path(array $user): string
 
 function generate_shipping_mark(string $mode, int $userId): string
 {
-    $prefix = strtoupper($mode) === 'SEA' ? 'NAKSEA' : 'NAKAIR';
+    $prefix = strtoupper($mode) === 'SEA' ? 'AMOSEA' : 'AMOAIR';
     $year = date('y');
     $suffix = str_pad((string) $userId, 4, '0', STR_PAD_LEFT);
 

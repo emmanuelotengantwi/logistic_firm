@@ -234,13 +234,22 @@ $recentStmt = $pdo->query(
      LIMIT 15'
 );
 $shipments = $recentStmt->fetchAll();
+
+$usersStmt = $pdo->query(
+    'SELECT id, full_name, email, air_mark, sea_mark
+     FROM users
+     WHERE role = "user"
+     ORDER BY lower(full_name) ASC, id ASC
+     LIMIT 5000'
+);
+$users = $usersStmt->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard | NAKS LOGISTICS</title>
+  <title>Admin Dashboard | Amooksco Logistic</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Outfit:wght@600;700&display=swap" rel="stylesheet" />
@@ -249,7 +258,7 @@ $shipments = $recentStmt->fetchAll();
 <body>
   <div class="dashboard-shell">
     <aside class="sidebar">
-      <a class="brand" href="/logistic_firm/admin/dashboard.php">NAKS LOGISTICS ADMIN</a>
+      <a class="brand" href="/logistic_firm/admin/dashboard.php">Amooksco Logistic ADMIN</a>
       <p class="side-title">Operations</p>
       <nav class="side-nav">
         <a class="active" href="/logistic_firm/admin/dashboard.php">Dashboard</a>
@@ -296,15 +305,26 @@ $shipments = $recentStmt->fetchAll();
 	            <h2>Warehouse Intake Form</h2>
 	          </div>
 
-          <form method="post" class="intake-grid">
-            <input type="hidden" name="action" value="add_shipment" />
-            <label>
-              Customer Ref (Email / Shipping Mark / ID)
-              <input type="text" name="customer_ref" placeholder="e.g. user@mail.com or NAKAIR-26-0001" required />
-            </label>
-            <label>
-              Item Name
-              <input type="text" name="item_name" required />
+	          <form method="post" class="intake-grid">
+	            <input type="hidden" name="action" value="add_shipment" />
+	            <label class="full-row">
+	              Search (Filter customers)
+	              <input type="search" placeholder="Type to filter the dropdown…" autocomplete="off" data-customer-filter />
+	            </label>
+	            <label>
+	              Customer Name
+	              <select name="customer_ref" data-customer-select required>
+	                <option value="" selected disabled>Select a customer…</option>
+	                <?php foreach ($users as $u): ?>
+	                  <option value="<?= (int) $u['id'] ?>">
+	                    <?= esc($u['full_name']) ?> — <?= esc($u['email']) ?>
+	                  </option>
+	                <?php endforeach; ?>
+	              </select>
+	            </label>
+	            <label>
+	              Item Name
+	              <input type="text" name="item_name" required />
             </label>
             <label>
               Supplier Name
@@ -314,25 +334,25 @@ $shipments = $recentStmt->fetchAll();
               Tracking Code
               <input type="text" name="tracking_code" required />
             </label>
-            <label>
-              Shipping Mode
-              <select name="shipping_mode">
-                <option value="air">Air Shipping (KG)</option>
-                <option value="sea">Sea Shipping (CBM)</option>
-              </select>
-            </label>
+	            <label>
+	              Shipping Mode
+	              <select name="shipping_mode" data-shipping-mode>
+	                <option value="air">Air Shipping (KG)</option>
+	                <option value="sea">Sea Shipping (CBM)</option>
+	              </select>
+	            </label>
             <label>
               CTN
               <input type="number" name="ctn" min="1" value="1" required />
             </label>
-            <label>
-              CBM (Sea)
-              <input type="number" name="cbm" step="0.01" min="0" value="0" required />
-            </label>
-            <label>
-              Weight KG (Air)
-              <input type="number" name="weight_kg" step="0.01" min="0" value="0" required />
-            </label>
+	            <label data-mode-field="sea">
+	              CBM (Sea)
+	              <input type="number" name="cbm" step="0.01" min="0" value="0" required />
+	            </label>
+	            <label data-mode-field="air">
+	              Weight KG (Air)
+	              <input type="number" name="weight_kg" step="0.01" min="0" value="0" required />
+	            </label>
             <label>
               Receive Date & Time
               <input type="datetime-local" name="receive_date" required />
@@ -406,16 +426,21 @@ $shipments = $recentStmt->fetchAll();
                   <?php foreach ($shipments as $index => $shipment): ?>
                     <tr>
                       <td><?= $index + 1 ?></td>
-                      <td>
-                        <?= esc($shipment['full_name']) ?><br />
-                        <small><?= esc($shipment['email']) ?></small><br />
-                        <small><?= esc((string) $shipment['air_mark']) ?> | <?= esc((string) $shipment['sea_mark']) ?></small>
-                      </td>
+	                      <td>
+	                        <?= esc($shipment['full_name']) ?><br />
+	                        <small><?= esc($shipment['email']) ?></small><br />
+	                        <?php
+	                          $mark = ((string) $shipment['shipping_mode'] === 'sea')
+	                            ? (string) $shipment['sea_mark']
+	                            : (string) $shipment['air_mark'];
+	                        ?>
+	                        <small><?= esc($mark) ?></small>
+	                      </td>
                       <td><?= esc($shipment['item_name']) ?></td>
                       <td><?= esc($shipment['tracking_code']) ?></td>
                       <td><?= esc(strtoupper($shipment['shipping_mode'])) ?></td>
                       <td><?= (int) $shipment['ctn'] ?></td>
-                      <td><?= number_format((float) $shipment['cbm'], 2) ?></td>
+	                      <td><?= number_format((float) $shipment['cbm'], 4) ?></td>
                       <td><?= number_format((float) $shipment['weight_kg'], 2) ?></td>
                       <td><?= esc(substr((string) $shipment['receive_date'], 0, 16)) ?></td>
                       <td><?= esc((string) ($shipment['eta_date'] ?: '-')) ?></td>
@@ -442,9 +467,7 @@ $shipments = $recentStmt->fetchAll();
         </section>
       </section>
     </main>
-  </div>
-</body>
-</html>
-
-
-
+	  </div>
+	  <script src="admin.js"></script>
+	</body>
+	</html>

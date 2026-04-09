@@ -68,6 +68,7 @@ render_user_portal_start($user, 'shipments', 'My Shipment');
                 data-ctn="<?= (int) $s['ctn'] ?>"
                 data-cbm="<?= number_format((float) $s['cbm'], 4, '.', '') ?>"
                 data-kg="<?= number_format((float) $s['weight_kg'], 2, '.', '') ?>"
+                data-receive="<?= esc(substr((string) $s['receive_date'], 0, 10)) ?>"
                 data-eta="<?= esc((string) ($s['eta_date'] ?: '-')) ?>"
                 data-status="<?= esc(str_replace('_', ' ', (string) $s['status'])) ?>"
                 data-fee="<?= number_format((float) $s['shipping_fee'], 2, '.', '') ?>"
@@ -101,7 +102,7 @@ function printReceipt(button) {
         </style>
       </head>
       <body>
-        <h1>NAKS LOGISTICS - Shipment Receipt</h1>
+        <h1>Amooksco Logistic - Shipment Receipt</h1>
         <p>Printed: ${now}</p>
         <table>
           <tr><th>Item</th><td>${d.item}</td></tr>
@@ -110,6 +111,7 @@ function printReceipt(button) {
           <tr><th>CTN</th><td>${d.ctn}</td></tr>
           <tr><th>CBM</th><td>${d.cbm}</td></tr>
           <tr><th>Weight (KG)</th><td>${d.kg}</td></tr>
+          <tr><th>Receive Date</th><td>${d.receive}</td></tr>
           <tr><th>ETA</th><td>${d.eta}</td></tr>
           <tr><th>Status</th><td>${d.status}</td></tr>
           <tr><th>Shipping Fee</th><td>$${d.fee}</td></tr>
